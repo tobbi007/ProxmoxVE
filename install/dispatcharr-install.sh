@@ -33,6 +33,7 @@ msg_info "Creating PostgreSQL Database"
 DB_NAME=dispatcharr_db
 DB_USER=dispatcharr_usr
 DB_PASS="$(openssl rand -base64 18 | tr -dc 'a-zA-Z0-9' | cut -c1-13)"
+DJANGO_SECRET_KEY="$(openssl rand -base64 18 | tr -dc 'a-zA-Z0-9' | cut -c1-18)"
 $STD sudo -u postgres psql -c "CREATE ROLE $DB_USER WITH LOGIN PASSWORD '$DB_PASS';"
 $STD sudo -u postgres psql -c "CREATE DATABASE $DB_NAME WITH OWNER $DB_USER ENCODING 'UTF8' TEMPLATE template0;"
 $STD sudo -u postgres psql -c "ALTER ROLE $DB_USER SET client_encoding TO 'utf8';"
@@ -67,6 +68,7 @@ export POSTGRES_DB=$DB_NAME
 export POSTGRES_USER=$DB_USER
 export POSTGRES_PASSWORD=$DB_PASS
 export POSTGRES_HOST=localhost
+export DJANGO_SECRET_KEY
 $STD uv run python manage.py migrate --noinput
 $STD uv run python manage.py collectstatic --noinput
 cat <<EOF >/opt/dispatcharr/.env
@@ -75,6 +77,7 @@ POSTGRES_DB=$DB_NAME
 POSTGRES_USER=$DB_USER
 POSTGRES_PASSWORD=$DB_PASS
 POSTGRES_HOST=localhost
+DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
 CELERY_BROKER_URL=redis://localhost:6379/0
 EOF
 cd /opt/dispatcharr/frontend

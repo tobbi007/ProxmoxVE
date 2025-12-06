@@ -103,6 +103,12 @@ function update_script() {
     msg_info "Running Django Migrations"
     cd /opt/dispatcharr
     if [[ -f .env ]]; then
+      if ! grep -qE '^DJANGO_SECRET_KEY=' .env; then
+        msg_info "Generating DJANGO_SECRET_KEY"
+        DJANGO_SECRET_KEY="$(openssl rand -base64 18 | tr -dc 'a-zA-Z0-9' | cut -c1-18)"
+        echo "DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}" >>.env
+        msg_ok "DJANGO_SECRET_KEY added to .env"
+      fi
       set -o allexport
       source .env
       set +o allexport
